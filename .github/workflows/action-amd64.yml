@@ -22,12 +22,15 @@ jobs:
             docker rmi --force ${{ env.PJ_REPO }}:${{ env.PJ_VERSION }} > /dev/null 2>&1 && :
             docker rmi --force toposoid/${{ env.PJ_REPO }}:${{ env.PJ_VERSION }} > /dev/null 2>&1 && :
             docker rmi --force toposoid/${{ env.PJ_REPO }}:${{ env.PJ_VERSION }}-lowspec > /dev/null 2>&1 && :
+            docker rmi --force toposoid/data-accessor-redis-web:${{ env.PJ_VERSION }} > /dev/null 2>&1 && :
             docker images
             docker system prune -f
             docker volume prune -f
             sed -i -e "s/###SPEC_LEVEL###/-lowspec/g" Dockerfile-workflow
             docker build --build-arg TARGET_BRANCH=${{ env.PJ_BRANCH }} --build-arg BASE_IMAGE_LABEL=0.7-lowspec --build-arg PIPELINES_MODEL=en_core_web_md --build-arg SENTENCE_TRANSFORMER_MODEL=paraphrase-multilingual-MiniLM-L12-v2 --tag ${{ env.PJ_REPO }}:${{ env.PJ_VERSION }} -f Dockerfile-workflow .
             docker compose -f docker-compose-workflow.yml up -d
+            sleep 20
+            docker compose -f docker-compose-workflow.yml exec -T ${{ env.PJ_REPO }} bash -c "cd ${{ env.PJ_REPO }} && mv /tmp/share/public_key.pem ./"
             docker compose -f docker-compose-workflow.yml exec -T ${{ env.PJ_REPO }} bash -c "cd ${{ env.PJ_REPO }} && source /root/.local/bin/env && uv run pytest"
             docker rm --force $(docker ps -a -q) > /dev/null 2>&1 && :
             docker rmi --force ${{ env.PJ_REPO }}:${{ env.PJ_VERSION }}

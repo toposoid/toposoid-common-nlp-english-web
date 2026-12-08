@@ -26,7 +26,9 @@ RUN apt-get update \
 && uv sync \
 && uv add git+https://github.com/toposoid/toposoid-python-lib.git@${TARGET_BRANCH}#egg=ToposoidCommon \
 && uv run installWordNet.py \
-&& uv run -- spacy download ${PIPELINES_MODEL}
+&& uv run -- spacy download ${PIPELINES_MODEL} \
+&& mkdir -p /tmp/share
+
 
 #&& sed -i s/__##GIT_BRANCH##__/${TARGET_BRANCH}/g requirements.txt \
 #&& pip install --no-cache-dir --trusted-host pypi.python.org -r requirements.txt \

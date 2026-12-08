@@ -16,19 +16,35 @@
 
 from fastapi.testclient import TestClient
 from api import app
-from ToposoidCommon.model import TransversalState, SynonymList, FeatureVector
+from ToposoidCommon.model import KeyValueStoreInfo, TransversalState, SynonymList, FeatureVector
 import pytest
 import os
 from fastapi.encoders import jsonable_encoder
 #This is a unit test module
+import ToposoidCommon as tc
+
+IN_MEMORY_DB_UTILS =  tc.InMemoryDbUtils()
+RSA_UTILS = tc.RsaUtils()
 
 class TestVoldAPI(object):
 
     client = TestClient(app)
-    transversalState = str(jsonable_encoder(TransversalState(userId="test-user", username="guest", roleId=0, csrfToken = "")))
+    apiToken = "hauApeYNdWgUg4Td0mT38d/TKx1hWX2QdbRc2kXPRi7iYIW9X+SmhnmivFuiPsLNOzaeIDPCpopZaMQE8JCkAA=="
+    transversalStateOnInitialState = TransversalState(userId="ossuser", username="guest", roleId=0, csrfToken = RSA_UTILS.encrypt("ossuser"+apiToken))
+    transversalState = TransversalState(userId="ossuser", username="guest", roleId=0, csrfToken = apiToken)
+    transversalStateStr = str(jsonable_encoder(transversalState))
+
+    @classmethod
+    def setup_class(cls):    
+        IN_MEMORY_DB_UTILS.getData(KeyValueStoreInfo(identifier=cls.transversalState.userId, key="TOPOSOID_API_TOKEN", value=""), cls.transversalStateOnInitialState)
+
+    @classmethod
+    def teardown_class(cls):    
+        IN_MEMORY_DB_UTILS.removeData(KeyValueStoreInfo(identifier=cls.transversalState.userId, key="TOPOSOID_API_TOKEN", value=""), cls.transversalState)
+    
     def test_EmptyWord(self):    
         response = self.client.post("/getSynonyms",
-                            headers={"Content-Type": "application/json", "X_TOPOSOID_TRANSVERSAL_STATE": self.transversalState},
+                            headers={"Content-Type": "application/json", "X_TOPOSOID_TRANSVERSAL_STATE": self.transversalStateStr},
                             json={"word": ""})    
         assert response.status_code == 200
         synonymList = SynonymList.parse_obj(response.json())
@@ -36,7 +52,7 @@ class TestVoldAPI(object):
 
     def test_SimpleVerb(self):    
         response = self.client.post("/getSynonyms",
-                            headers={"Content-Type": "application/json", "X_TOPOSOID_TRANSVERSAL_STATE": self.transversalState},
+                            headers={"Content-Type": "application/json", "X_TOPOSOID_TRANSVERSAL_STATE": self.transversalStateStr},
                             json={"word": "execute"})    
         assert response.status_code == 200
         synonymList = SynonymList.parse_obj(response.json())
@@ -44,7 +60,7 @@ class TestVoldAPI(object):
 
     def test_SimpleNoun(self):    
         response = self.client.post("/getSynonyms",
-                            headers={"Content-Type": "application/json", "X_TOPOSOID_TRANSVERSAL_STATE": self.transversalState},
+                            headers={"Content-Type": "application/json", "X_TOPOSOID_TRANSVERSAL_STATE": self.transversalStateStr},
                             json={"word": "agreement"})    
         assert response.status_code == 200
         synonymList = SynonymList.parse_obj(response.json())
@@ -52,7 +68,7 @@ class TestVoldAPI(object):
 
     def test_VocabularyNotFoundInWordNet(self):    
         response = self.client.post("/getSynonyms",
-                            headers={"Content-Type": "application/json", "X_TOPOSOID_TRANSVERSAL_STATE": self.transversalState},
+                            headers={"Content-Type": "application/json", "X_TOPOSOID_TRANSVERSAL_STATE": self.transversalStateStr},
                             json={"word": "research"})    
         assert response.status_code == 200
         synonymList = SynonymList.parse_obj(response.json())
@@ -60,7 +76,7 @@ class TestVoldAPI(object):
 
     def test_VocabularyNotFoundInWord2Vec(self):    
         response = self.client.post("/getSynonyms",
-                            headers={"Content-Type": "application/json", "X_TOPOSOID_TRANSVERSAL_STATE": self.transversalState},
+                            headers={"Content-Type": "application/json", "X_TOPOSOID_TRANSVERSAL_STATE": self.transversalStateStr},
                             json={"word": "aslkfjg"})    
         assert response.status_code == 200
         synonymList = SynonymList.parse_obj(response.json())
@@ -69,7 +85,7 @@ class TestVoldAPI(object):
     def test_GetFeatureVector(self):
         import math
         response = self.client.post("/getFeatureVector",
-                            headers={"Content-Type": "application/json", "X_TOPOSOID_TRANSVERSAL_STATE": self.transversalState},
+                            headers={"Content-Type": "application/json", "X_TOPOSOID_TRANSVERSAL_STATE": self.transversalStateStr},
                             json={"sentence": "This is a test."})    
         assert response.status_code == 200
         featureVector = FeatureVector.parse_obj(response.json())

@@ -25,6 +25,7 @@ from SentenceBertUtils import SentenceBertUtils
 import os
 from typing import Optional
 import ToposoidCommon as tc
+from ToposoidCommon.ErrorHandlingMiddleware import ErrorHandlingMiddleware
 
 LOG = tc.LogUtils(__name__)
 import traceback
@@ -34,6 +35,8 @@ app = FastAPI(
     title="toposoid-common-nlp-english-web",
     version="0.7-SNAPSHOT"
 )
+
+app.add_middleware(ErrorHandlingMiddleware)
 
 wordNetUtils = WordNetUtils()
 word2VecUtils = Word2VecUtils()
