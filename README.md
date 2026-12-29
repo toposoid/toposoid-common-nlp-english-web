@@ -3,7 +3,7 @@ This is a WEB API that works as a microservice within the Toposoid project.
 Toposoid is a knowledge base construction platform.(see [Toposoid Root Project](https://github.com/toposoid/toposoid.git))
 This Microservice provides an NLP function that handles English and outputs the result in JSON.
 
-[![Test And Build](https://github.com/toposoid/scala-common-nlp-english-web/actions/workflows/action.yml/badge.svg)](https://github.com/toposoid/scala-common-nlp-english-web/actions/workflows/action.yml)
+[![Test And Build](https://github.com/toposoid/toposoid-common-nlp-english-web/actions/workflows/action-main.yml/badge.svg)](https://github.com/toposoid/toposoid-common-nlp-english-web/actions/workflows/action-main.yml)
 
 ## Requirements
 * Docker version 20.4.x, or later
@@ -23,11 +23,11 @@ The first startup takes a long time until docker pull finishes.
 - Execute the following on the Docker host.
 ```bash
 #getSynonyms
-TOKEN=$(docker exec -it $(docker ps --format '{{.ID}}\t{{.Image}}' | awk '$2 ~ /toposoid-common-nlp-english-web/ {print $1}') bash -c "cd /app/toposoid-common-nlp-english-web && ./get_test_token.sh") && curl -X POST -H "Content-Type: application/json" -H 'X_TOPOSOID_TRANSVERSAL_STATE: {"userId":"ossuser", "username":"guest", "roleId":0, "csrfToken":"'$TOKEN'"}' -d '{
+TOKEN=$(docker exec -i $(docker ps --format '{{.ID}}\t{{.Image}}' | awk '$2 ~ /toposoid-common-nlp-english-web/ {print $1}') bash -c "cd /app/toposoid-common-nlp-english-web && ./get_test_token.sh") && curl -X POST -H "Content-Type: application/json" -H 'X_TOPOSOID_TRANSVERSAL_STATE: {"userId":"ossuser", "username":"guest", "roleId":0, "csrfToken":"'$TOKEN'"}' -d '{
     "word": "execute"
 }' http://localhost:9008/getSynonyms
 #getFeatureVector
-TOKEN=$(docker exec -it $(docker ps --format '{{.ID}}\t{{.Image}}' | awk '$2 ~ /toposoid-common-nlp-english-web/ {print $1}') bash -c "cd /app/toposoid-common-nlp-english-web && ./get_test_token.sh") && curl -X POST -H "Content-Type: application/json" -H 'X_TOPOSOID_TRANSVERSAL_STATE: {"userId":"ossuser", "username":"guest", "roleId":0, "csrfToken":"'$TOKEN'"}' -d '{
+TOKEN=$(docker exec -i $(docker ps --format '{{.ID}}\t{{.Image}}' | awk '$2 ~ /toposoid-common-nlp-english-web/ {print $1}') bash -c "cd /app/toposoid-common-nlp-english-web && ./get_test_token.sh") && curl -X POST -H "Content-Type: application/json" -H 'X_TOPOSOID_TRANSVERSAL_STATE: {"userId":"ossuser", "username":"guest", "roleId":0, "csrfToken":"'$TOKEN'"}' -d '{
     "sentence": "This is a test."
 }' http://localhost:9008/getFeatureVector
 ```
