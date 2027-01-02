@@ -1,7 +1,7 @@
 version: '3'
 services:
   toposoid-common-nlp-english-web:
-    image: toposoid/toposoid-common-nlp-english-web:0.7-SNAPSHOT-lowspec
+    image: toposoid/toposoid-common-nlp-english-web:0.7-lowspec
     environment:
       - TOPOSOID_SYNONYM_NOUN_SIMILARITY_THRESHHOLD_EN=0.39
       - TOPOSOID_SYNONYM_VERB_SIMILARITY_THRESHHOLD_EN=0.39
@@ -9,8 +9,8 @@ services:
       - TOPOSOID_SENTENCEBERT_MODEL_EN=sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2
       - TOPOSOID_SPACY_MODEL_EN=en_core_web_md
       - SENTENCE_TRANSFORMERS_HOME=./models
-      - TOPOSOID_IN_MEMORY_DB_WEB_HOST=data-accessor-redis-web 
-      - TOPOSOID_IN_MEMORY_DB_WEB_PORT=9015 
+      - TOPOSOID_IN_MEMORY_DB_WEB_HOST=data-accessor-redis-web
+      - TOPOSOID_IN_MEMORY_DB_WEB_PORT=9015
     ports:
       - 9008:9008
     depends_on:
@@ -25,7 +25,7 @@ services:
       - "6379:6379"
 
   data-accessor-redis-web:
-    image: toposoid/data-accessor-redis-web:0.7-SNAPSHOT
+    image: toposoid/data-accessor-redis-web:0.7
     environment:
       - PRIVATE_IP_ADDRESS=data-accessor-redis-web
       - TOPOSOID_IN_MEMORY_DB_HOST=redis
@@ -36,7 +36,7 @@ services:
     depends_on:
       - redis
     volumes:
-      - keyshare:/tmp/share      
+      - keyshare:/tmp/share
 
 volumes:
   keyshare:
